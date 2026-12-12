@@ -4,6 +4,9 @@ import { sculpt, silk, sin, cos, PI, arc, mix, abs, sat } from "./geometry.js";
 import { portrait } from "./face.js";
 import { hair, hairstyles } from "./adorn.js";
 import { limbs, bodice, kimono, accents } from "./dress.js";
+
+const HEAD_SCALE = 0.86;
+
 export function atelier(T, sky, closet) {
   const bodyMat = silk(T, sky);
   function create(parent, opts, who = "") {
@@ -101,6 +104,8 @@ export function atelier(T, sky, closet) {
     const skeleton = new T.Skeleton(bones);
     detailed.bind(skeleton);
     if (far) far.bind(skeleton);
+    // Apply after both binds so the skinned hair and the attached face scale together.
+    bones[head].scale.setScalar(HEAD_SCALE);
     parent.add(root);
     const tray = new T.Group();
     root.add(tray);
