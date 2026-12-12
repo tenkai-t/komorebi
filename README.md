@@ -28,6 +28,7 @@ Windows で Python ランチャーを使用する場合は先頭の `python` を
 | --- | --- |
 | src/geometry.js、src/avatar.js | 共通の形状生成、骨格、ウェイト、セル調の材質、距離別の形状 |
 | src/face.js、src/adorn.js、src/dress.js | 顔の曲面、虹彩と表情、髪束、制服、浴衣、装飾品 |
+| src/menswear.js | オリジナルの男の子用の上着、襟、袖、ズボンの形と布の表面に沿った装飾 |
 | src/motion.js、src/residents.js | 足の接地、布の変形、荷物と自転車、住人の特徴としぐさ |
 | src/closet.js、src/atelier.css | きがえの試着専用シーン、確定と取り消し、縦横画面 |
 | src/social.js、src/faces.webp | 会話、後日談、住人ノート、道案内、撮影。顔一覧は実際のモデルから描画 |

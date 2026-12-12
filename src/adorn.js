@@ -1,4 +1,4 @@
-export function hairstyles(g, B, look, lock, tone) {
+function hairstyles(g, B, look, lock, tone) {
   const { base, shine, shade } = tone,
     b = B.tail;
   const style = look.hairstyle;
@@ -82,25 +82,6 @@ export function hairstyles(g, B, look, lock, tone) {
         [0.012, 0.054, 0.054, 0.056, 0.04, 0.001],
         [x * 3, 0, -1],
         0.67,
-        i,
-      );
-    }
-  }
-  if (style === "spiky") {
-    for (let i = 0; i < 12; i++) {
-      let a = (i * tau) / 12,
-        x = sin(a),
-        z = cos(a);
-      lock(
-        B.head,
-        [
-          [x * 0.073, 1.759, z * 0.059],
-          [x * 0.154, 1.766, z * 0.142],
-          [x * 0.215 + 0.028, 1.794 + 0.038 * cos(i * 3), z * 0.204],
-        ],
-        [0.065, 0.059, 0.001],
-        [x, 0, z],
-        0.88,
         i,
       );
     }
@@ -236,7 +217,7 @@ export function hair(g, b, links, look, who, tone) {
     light = blend(shine, "#ffe3d0", 0.22),
     style = look.hairstyle;
   const bob = style === "bob",
-    short = ["short", "spiky"].includes(style),
+    short = style === "short",
     buns = style === "buns",
     hat = ["straw", "cap"].includes(look.accessory);
   const tilt =
@@ -299,6 +280,32 @@ export function hair(g, b, links, look, who, tone) {
       );
     }
   }
+  function ear(s) {
+    oval(
+      b,
+      skin,
+      [s * 0.195, 1.509, 0.026],
+      [0.033, 0.05, 0.032],
+      14,
+      8,
+      -s * 0.2,
+    );
+    oval(
+      b,
+      "#ec9991",
+      [s * 0.207, 1.507, 0.05],
+      [0.013, 0.028, 0.009],
+      9,
+      6,
+      -s * 0.25,
+    );
+  }
+  if (look.gender === "boy") {
+    ear(-1);
+    ear(1);
+    croppedHair(g, links, style, hat, tone, lock);
+    return;
+  }
   g.grid(
     g.steps(40),
     g.steps(15),
@@ -337,24 +344,7 @@ export function hair(g, b, links, look, who, tone) {
     );
   }
   for (const s of [-1, 1]) {
-    oval(
-      b,
-      skin,
-      [s * 0.195, 1.509, 0.026],
-      [0.033, 0.05, 0.032],
-      14,
-      8,
-      -s * 0.2,
-    );
-    oval(
-      b,
-      "#ec9991",
-      [s * 0.207, 1.507, 0.05],
-      [0.013, 0.028, 0.009],
-      9,
-      6,
-      -s * 0.25,
-    );
+    ear(s);
     if (!short)
       oval(
         b,
@@ -546,5 +536,269 @@ export function hair(g, b, links, look, who, tone) {
     );
     bow(g, b, -0.205, 1.754, 0.128, 0.83, 1, ruby, "#ffa8ab", 0.47);
   }
-  return { lock };
+  hairstyles(g, links, look, lock, tone);
+}
+
+// Layered cuts share a hairline that clears the ears and follows the nape.
+function croppedHair(g, links, style, hat, tone, lock) {
+  const { head, wisp } = links,
+    bob = style === "bob",
+    spikes = style === "spiky";
+  const part = bob ? -0.014 : spikes ? -0.04 : 0.057;
+  const edge = (a) => {
+    const side = arc(0.945, 0.38, cos(a)),
+      back = arc(0.06, -0.68, cos(a));
+    return 1.02 + 0.6 * side + (bob ? 0.78 : 0.61) * back;
+  };
+  const scalp = (a, t, extra = 0) => [
+    (0.216 + extra) * sin(a) * sin(t),
+    1.579 + (0.239 + extra) * cos(t),
+    -0.009 + (0.208 + extra) * cos(a) * sin(t),
+  ];
+  g.grid(
+    g.steps(48),
+    g.steps(16),
+    (u, v) => scalp(tau * u, v * edge(tau * u)),
+    (u, v) =>
+      g.blend(
+        tone.shade,
+        tone.base,
+        0.85 - 0.7 * v * v + 0.09 * cos(16 * tau * u),
+      ),
+    head,
+    0.13,
+    true,
+    true,
+  );
+
+  // Staggered ends break up the silhouette, tapering just behind the ears.
+  for (let i = -8; i <= 8; i++) {
+    const a = PI + 0.258 * i,
+      temple = Math.abs(i) >= 6,
+      end = edge(a),
+      wave = sin(i * 2.36 + 0.5),
+      tip = scalp(
+        a + wave * 0.065 + 0.044,
+        end + 0.13 + 0.068 * wave,
+        spikes ? 0.025 : 0.006,
+      );
+    if (bob) {
+      tip[1] -= temple ? 0.112 : 0.04;
+      tip[0] *= temple ? 0.92 : 1.03;
+    }
+    lock(
+      head,
+      [
+        [part * 0.64, 1.805, -0.058],
+        scalp(a - 0.14, 0.68, 0.003),
+        scalp(a - 0.056, 1.24, 0.009),
+        scalp(a, end - 0.17, 0.006),
+        tip,
+      ],
+      [0.014, 0.036, 0.044, 0.036, 0.0004],
+      [sin(a), 0.32, cos(a)],
+      0.43,
+      i,
+    );
+  }
+  for (const s of [-1, 1]) {
+    const side = (x, y, z) => [s * x, y, z];
+    lock(
+      head,
+      [
+        side(0.079, 1.78, 0.076),
+        side(0.158, 1.717, 0.112),
+        side(0.184, 1.616, 0.097),
+        side(0.18, 1.563, 0.093),
+        side(bob ? 0.164 : 0.177, bob ? 1.435 : 1.506, 0.104),
+      ],
+      [0.02, 0.042, 0.039, 0.027, 0.0005],
+      [s * 0.8, 0, 0.53],
+      0.45,
+      6 + s,
+    );
+    if (bob) {
+      lock(
+        head,
+        [
+          side(0.067, 1.796, 0.044),
+          side(0.17, 1.726, 0.049),
+          side(0.211, 1.598, 0.065),
+          side(0.202, 1.473, 0.055),
+          side(0.157, 1.399, 0.024),
+        ],
+        [0.013, 0.052, 0.065, 0.048, 0.001],
+        [s, 0, 0.37],
+        0.47,
+        s,
+      );
+    }
+  }
+
+  // Each fringe runs from the part to a different point over the brow.
+  const fringe = bob
+    ? [
+        [-0.178, -0.182, 1.527],
+        [-0.142, -0.158, 1.572],
+        [-0.096, -0.13, 1.596],
+        [-0.058, -0.088, 1.632],
+        [0.037, 0.054, 1.601],
+        [0.076, 0.11, 1.626],
+        [0.123, 0.163, 1.558],
+        [0.171, 0.18, 1.502],
+      ]
+    : spikes
+      ? [
+          [-0.163, -0.182, 1.584],
+          [-0.125, -0.157, 1.64],
+          [-0.071, -0.108, 1.652],
+          [-0.026, -0.042, 1.63],
+          [0.02, 0.062, 1.655],
+          [0.079, 0.128, 1.647],
+          [0.123, 0.162, 1.611],
+          [0.166, 0.18, 1.565],
+        ]
+      : [
+          [-0.16, -0.186, 1.563],
+          [-0.121, -0.148, 1.613],
+          [-0.082, -0.114, 1.65],
+          [-0.043, -0.087, 1.633],
+          [0.003, -0.041, 1.597],
+          [0.046, 0.008, 1.648],
+          [0.115, 0.159, 1.63],
+          [0.162, 0.18, 1.56],
+        ];
+  const front = (x, y, r) => [x, y, sqrt(Math.max(0.002, r * r - x * x))];
+  fringe.forEach(([x, tip, y], i) => {
+    const outer = abs(x) > 0.15,
+      r = 0.041 + 0.005 * sin(i * 4.4),
+      peak = hat ? 0 : spikes ? 0.009 : 0.004;
+    lock(
+      wisp,
+      [
+        [part, 1.798, 0.041],
+        front(mix(part, x, 0.56), 1.771 + peak, 0.142),
+        front(x, 1.714, 0.197 + peak),
+        front(mix(x, tip, 0.68), mix(y, 1.714, 0.4), outer ? 0.209 : 0.218),
+        front(tip, y, outer ? 0.202 : 0.206),
+      ],
+      [0.016, r, r, r * 0.58, 0.0005],
+      [x * 3, 0.23, 1],
+      0.45,
+      i + 3,
+    );
+  });
+  if (hat || bob) return;
+  // Offset the tips along the flow of the hair rather than a radial fan.
+  const flick = (path, w, id, axis = [0, 0, 1]) =>
+    lock(head, path, [w * 0.56, w, w * 0.62, 0.0004], axis, 0.61, id);
+  if (!spikes) {
+    flick(
+      [
+        [0.086, 1.765, -0.033],
+        [0.014, 1.799, -0.036],
+        [-0.062, 1.816, -0.047],
+        [-0.139, 1.802, -0.043],
+      ],
+      0.032,
+      4,
+    );
+    flick(
+      [
+        [0.055, 1.781, 0.012],
+        [-0.008, 1.805, 0.01],
+        [-0.043, 1.83, 0.012],
+        [-0.064, 1.846, 0.013],
+      ],
+      0.025,
+      5,
+    );
+    return;
+  }
+  flick(
+    [
+      [-0.07, 1.751, 0.03],
+      [-0.034, 1.806, 0.033],
+      [-0.006, 1.85, 0.023],
+      [0.046, 1.893, 0.012],
+    ],
+    0.063,
+    1,
+  );
+  flick(
+    [
+      [0.016, 1.753, 0.019],
+      [0.063, 1.805, 0.023],
+      [0.115, 1.835, 0.022],
+      [0.149, 1.865, 0.009],
+    ],
+    0.056,
+    2,
+  );
+  flick(
+    [
+      [-0.031, 1.741, -0.062],
+      [-0.088, 1.785, -0.055],
+      [-0.152, 1.809, -0.025],
+      [-0.181, 1.843, 0.002],
+    ],
+    0.064,
+    3,
+  );
+  for (const s of [-1, 1]) {
+    const at = (x, y, z) => [s * x, y + (s === 1 ? 0.014 : 0), z];
+    flick(
+      [
+        at(0.103, 1.732, 0.055),
+        at(0.163, 1.749, 0.061),
+        at(0.198, 1.758, 0.064),
+        at(0.25, 1.776, 0.041),
+      ],
+      0.052,
+      4 + s,
+    );
+    flick(
+      [
+        at(0.147, 1.697, -0.035),
+        at(0.19, 1.693, -0.027),
+        at(0.222, 1.69, -0.044),
+        at(0.263, 1.708, -0.082),
+      ],
+      0.049,
+      7 + s,
+    );
+    flick(
+      [
+        at(0.125, 1.747, -0.081),
+        at(0.12, 1.763, -0.133),
+        at(0.116, 1.775, -0.175),
+        at(0.119, 1.81, -0.215),
+      ],
+      0.05,
+      9 + s,
+      [s, 0, 0],
+    );
+    flick(
+      [
+        at(0.123, 1.738, -0.108),
+        at(0.141, 1.682, -0.142),
+        at(0.156, 1.631, -0.187),
+        at(0.186, 1.593, -0.206),
+      ],
+      0.049,
+      12 + s,
+      [s, 0, 0],
+    );
+  }
+  flick(
+    [
+      [0, 1.783, -0.054],
+      [-0.011, 1.798, -0.109],
+      [0.001, 1.821, -0.166],
+      [0.031, 1.834, -0.198],
+    ],
+    0.052,
+    14,
+    [1, 0, 0],
+  );
 }

@@ -2,7 +2,7 @@ import { act, hemRig } from "./motion.js";
 import { signature, decorate, gesture } from "./residents.js";
 import { sculpt, silk, sin, cos, PI, arc, mix, abs, sat } from "./geometry.js";
 import { portrait } from "./face.js";
-import { hair, hairstyles } from "./adorn.js";
+import { hair } from "./adorn.js";
 import { limbs, bodice, kimono, accents } from "./dress.js";
 
 const HEAD_SCALE = 0.86;
@@ -46,6 +46,7 @@ export function atelier(T, sky, closet) {
       pants = ["blazer", "casual", "forest", "pajama"].includes(outfit),
       legWidth = robe ? 0.071 : 0.087;
     const B = {
+      boy: look.gender === "boy",
       pelvis,
       chest,
       head,
@@ -68,21 +69,14 @@ export function atelier(T, sky, closet) {
         hand = joint("Wrist" + k, s * 0.209, 0.836, 0, fore);
       return { hip, knee, ankle, arm, fore, hand };
     });
-    const face = portrait(T, sky, bones[head], look, name);
+    const tone = closet.tones[look.hairColor];
+    const face = portrait(T, sky, bones[head], look, name, tone);
     function make(low) {
       const g = sculpt(T, bones, low);
       limbs(g, B, look, p);
       bodice(g, B, look, p);
       if (B.robe) kimono(g, B, p);
-      const { lock } = hair(
-        g,
-        head,
-        B,
-        look,
-        name,
-        closet.tones[look.hairColor],
-      );
-      hairstyles(g, B, look, lock, closet.tones[look.hairColor]);
+      hair(g, head, B, look, name, tone);
       accents(g, B, look, p, name);
       signature(g, B, name);
       const mesh = new T.Skinned(g.finish(), bodyMat);
@@ -176,7 +170,8 @@ export function atelier(T, sky, closet) {
             -k * w * (run ? 0.72 : 0.46) - 0.44 * bend;
           bones[leg.knee].rotation.x = bend;
           bones[leg.ankle].rotation.x = -bend * 0.6 + k * w * 0.33;
-          arms[i].arm.rotation.z = k * (carry && i ? 0.031 : 0.204);
+          arms[i].arm.rotation.z =
+            k * (carry && i ? 0.031 : B.boy ? 0.162 : 0.204);
           arms[i].arm.rotation.x = carry && i ? -0.22 : 0.07 + k * w * 0.43;
           arms[i].fore.rotation.x = carry && i ? -1.48 : -0.19;
         }

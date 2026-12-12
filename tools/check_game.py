@@ -56,6 +56,31 @@ def check(page, base):
     ready()
     run("clickId('guide');interact()")
     assert run("d.hero.carrying && readSave().cake")
+    # Changing clothes mid-delivery must preserve the parcel and the saved look until accepted.
+    first = run("readSave().appearance")
+    run("""()=>{
+      const select=(id,value)=>{
+        const node=document.getElementById(id);
+        node.value=value;
+        node.dispatchEvent(new Event("change",{bubbles:true}));
+      };
+      clickId('menuBtn');advance(3);
+      select('charSelect','original');select('genderSelect','boy');
+      for (const style of ['short','spiky','bob']) {
+        select('styleSelect',style);
+        for(const outfit of ['casual','blazer','forest','yukata','festival','pajama']) {
+          select('outfitSelect',outfit);
+          const {look,head,detailed}=d.hero.model;
+          if(look.gender!=='boy'||look.hairstyle!==style||look.outfit!==outfit||
+          head.scale.x!==0.86||!detailed.geometry.attributes.position.array.every(Number.isFinite))
+            throw Error(style+' / '+outfit);
+        }
+      }
+      select('styleSelect','short');select('outfitSelect','blazer');select('accSelect','glasses');
+    }""")
+    assert run("readSave().appearance") == first
+    run("clickId('keepLook');advance(5)")
+    assert run("d.hero.carrying && readSave().cake && readSave().appearance.gender==='boy'")
     run("goShop();interact();advance(64)")
     assert run("readSave().quest===1")
     run("""()=>{
@@ -77,6 +102,7 @@ def check(page, base):
     with page.expect_navigation():
         run("document.querySelector('[data-slot=\"2\"]').click()")
     ready()
+    assert run("d.hero.model.look") == old["appearance"]
     assert run("d.actors[1].model.ribbon.visible")
     run("""()=>{
       const p=d.actors[1].model.root.parent.position;
@@ -96,7 +122,7 @@ def check(page, base):
     assert run("JSON.parse(localStorage.getItem('hillside.patisserie.save:2')).stories.そら===1")
     assert run("JSON.parse(localStorage.getItem('hillside.patisserie.save')).friends.そら===undefined")
     assert not errors, errors
-    print("OK: three-step delivery, v2 slot, gift guard, epilogue, photo")
+    print("OK: boy wardrobe, three-step delivery, v2 slot, gift guard, epilogue, photo")
 
 
 if __name__ == "__main__":

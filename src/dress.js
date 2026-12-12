@@ -1,6 +1,8 @@
+import { garmentFront, jacket, sleeves, trousers } from "./menswear.js";
+
 export function kimono(g, B, p) {
   const { main, dark, accent, light } = p,
-    { skirt, chest, back } = B;
+    { skirt, chest, back, boy } = B;
   const { strand, loft, oval, grid, steps, blend } = g;
   const point = (a, v, off = 0) => {
     let r = 0.006 * cos(8 * a + v) * (0.8 - v * 0.68);
@@ -27,20 +29,37 @@ export function kimono(g, B, p) {
     0,
     true,
   );
-  loft(
-    chest,
-    main,
-    [
-      [0.913, 0.166, 0.126],
-      [1.08, 0.154, 0.117],
-      [1.188, 0.182, 0.129],
-      [1.243, 0.182, 0.119],
-      [1.282, 0.15, 0.095],
-      [1.313, 0.072, 0.066],
-    ],
-    32,
-  );
+  const profile = [
+    [0.913, 0.166, 0.126],
+    [1.08, 0.154, 0.117],
+    [1.188, 0.182, 0.129],
+    [1.243, 0.182, 0.119],
+    [1.282, 0.15, 0.095],
+    [1.313, 0.072, 0.066],
+  ];
+  if (boy) {
+    for (const row of profile)
+      row[1] *= 1.087 + 0.13 * arc(1.243, 1.281, row[0]);
+  }
+  loft(chest, main, profile, 32);
+  const front = garmentFront(profile);
   for (const s of [-1, 1]) {
+    if (boy) {
+      // Only the outer lapel continues down to the belt.
+      grid(
+        8,
+        26,
+        (u, v) => {
+          const y = mix(1.313, s > 0 ? 0.996 : 1.193, v);
+          const t = arc(1.313, 0.996, y);
+          const x = s * (0.056 - 0.112 * t - 0.076 * t * t + (u - 0.5) * 0.057);
+          return front(x, y, s > 0 ? 0.012 : 0.005);
+        },
+        (u) => (u < 0.25 ? light : accent),
+        chest,
+      );
+      continue;
+    }
     const path = [
       [s * 0.071, 1.316, 0.051],
       [s * 0.044, 1.252, 0.126],
@@ -62,28 +81,62 @@ export function kimono(g, B, p) {
       chest,
     );
   }
-  loft(
-    chest,
-    dark,
-    [
-      [0.91, 0.18, 0.142],
-      [0.949, 0.177, 0.142],
-      [1.046, 0.168, 0.139],
-      [1.102, 0.169, 0.136],
-    ],
-    32,
-  );
-  loft(
-    chest,
-    accent,
-    [
-      [0.992, 0.18, 0.145],
-      [1.007, 0.18, 0.145],
-    ],
-    32,
-  );
-  bow(g, chest, 0.064, 1.003, 0.149, 0.53, 1, accent, light, -0.15);
-  bow(g, back, 0, 1.023, -0.153, 1.41, -1, accent, light);
+  if (boy) {
+    // A low, narrow obi with a flat folded knot at the back.
+    loft(
+      chest,
+      dark,
+      [
+        [0.898, 0.19, 0.142],
+        [0.94, 0.19, 0.141],
+        [1.002, 0.184, 0.136],
+      ],
+      32,
+    );
+    for (const y of [0.914, 0.985])
+      loft(
+        chest,
+        accent,
+        [
+          [y, 0.192, 0.144],
+          [y + 0.007, 0.192, 0.144],
+        ],
+        32,
+      );
+    oval(chest, dark, [-0.053, 0.95, -0.14], [0.093, 0.051, 0.032], 8, 5, 0.22);
+    oval(
+      chest,
+      accent,
+      [-0.053, 0.951, -0.161],
+      [0.027, 0.046, 0.018],
+      8,
+      5,
+      -0.2,
+    );
+  } else {
+    loft(
+      chest,
+      dark,
+      [
+        [0.91, 0.18, 0.142],
+        [0.949, 0.177, 0.142],
+        [1.046, 0.168, 0.139],
+        [1.102, 0.169, 0.136],
+      ],
+      32,
+    );
+    loft(
+      chest,
+      accent,
+      [
+        [0.992, 0.18, 0.145],
+        [1.007, 0.18, 0.145],
+      ],
+      32,
+    );
+    bow(g, chest, 0.064, 1.003, 0.149, 0.53, 1, accent, light, -0.15);
+    bow(g, back, 0, 1.023, -0.153, 1.41, -1, accent, light);
+  }
   for (const [i, s] of [-1, 1].entries()) {
     let b = B.sides[i].arm;
     loft(
@@ -98,9 +151,12 @@ export function kimono(g, B, p) {
         [1.277, 0.01, 0.012, 0, s * 0.16],
       ],
       16,
+      boy
+        ? (p) => [p[0] + s * 0.026 * arc(0.91, 1.22, p[1]), p[1], p[2]]
+        : null,
     );
     loft(
-      b,
+      boy ? B.sides[i].fore : b,
       dark,
       [
         [0.83, 0.056, 0.076, 0, s * 0.204],
@@ -108,7 +164,7 @@ export function kimono(g, B, p) {
       ],
       16,
     );
-    petals(g, b, 0.21 * s, 1.123, 0.099, 0.81, 1, light);
+    if (!boy) petals(g, b, 0.21 * s, 1.123, 0.099, 0.81, 1, light);
   }
   for (const [i, [a, v]] of [
     [-0.18, 0.19],
@@ -124,7 +180,7 @@ export function kimono(g, B, p) {
     [-2.29, 0.51],
     [-1.4, 0.19],
   ].entries()) {
-    const mark = (x, y) => point(a + x, v + y, 0.011);
+    const mark = (x, y) => point(a + x, (boy ? 0.93 : 1) * v + y, 0.011);
     if (i % 3 !== 2) {
       grid(
         10,
@@ -171,13 +227,14 @@ export function accents(g, B, look, p, who) {
     { accent, main, light, dark } = p;
   const a = look.accessory;
   if (a === "glasses") {
+    const y = B.boy ? 1.573 : 1.535;
     for (const s of [-1, 1]) {
       strand(
         head,
         "#71423b",
         Array.from({ length: 17 }, (_, i) => {
           const x = 0.08 + 0.064 * cos((i * PI) / 8);
-          return [s * x, 1.535 + 0.052 * sin((i * PI) / 8), 0.219 - 0.19 * x];
+          return [s * x, y + 0.052 * sin((i * PI) / 8), 0.219 - 0.19 * x];
         }),
         0.0045,
         6,
@@ -189,8 +246,8 @@ export function accents(g, B, look, p, who) {
         head,
         gold,
         [
-          [s * 0.139, 1.55, 0.19],
-          [s * 0.199, 1.555, 0.116],
+          [s * 0.139, y + 0.015, 0.19],
+          [s * 0.199, y + 0.02, 0.116],
           [s * 0.213, 1.544, 0.024],
         ],
         0.004,
@@ -202,9 +259,9 @@ export function accents(g, B, look, p, who) {
       head,
       gold,
       [
-        [-0.017, 1.535, 0.216],
-        [0, 1.544, 0.216],
-        [0.017, 1.535, 0.216],
+        [-0.017, y, 0.216],
+        [0, y + 0.009, 0.216],
+        [0.017, y, 0.216],
       ],
       0.0045,
       7,
@@ -369,7 +426,7 @@ export function accents(g, B, look, p, who) {
         6,
         -i * 0.27,
       );
-  if (look.outfit === "forest") {
+  if (look.outfit === "forest" && !B.boy) {
     loft(
       chest,
       "#734729",
@@ -408,25 +465,31 @@ export function limbs(g, B, look, p) {
       X = s * 0.209;
     const pants = pj || suit || casual,
       cloth = pj ? main : dark;
-    loft(
-      (u, v, p) => [knee, hip, arc(0.377, 0.479, p[1])],
-      pants ? cloth : skin,
-      [
-        [0.051, 0.04, 0.052, 0, x],
-        [0.153, 0.044, 0.046, 0, x],
-        [0.258, 0.059, 0.062, -0.008, x],
-        [0.336, 0.055, 0.059, 0, x],
-        [0.389, 0.055, 0.059, 0.009, x],
-        [0.428, 0.057, 0.063, 0.01, x],
-        [0.469, 0.06, 0.063, 0.006, x],
-        [0.59, 0.071, 0.076, 0, x],
-        [0.726, 0.082, 0.084, 0, x],
-        [0.808, 0.081, 0.072, 0, x],
-        [0.855, 0.052, 0.059, 0, x],
-      ].filter((pt) => !(B.robe || look.outfit === "evening") || pt[0] <= 0.34),
-      16,
-    );
-    if (!B.robe) {
+    if (B.boy && pants) trousers(g, B.sides[i], x, cloth);
+    else
+      loft(
+        (u, v, p) => [knee, hip, arc(0.377, 0.479, p[1])],
+        pants ? cloth : skin,
+        [
+          [0.051, 0.04, 0.052, 0, x],
+          [0.153, 0.044, 0.046, 0, x],
+          [0.258, 0.059, 0.062, -0.008, x],
+          [0.336, 0.055, 0.059, 0, x],
+          [0.389, 0.055, 0.059, 0.009, x],
+          [0.428, 0.057, 0.063, 0.01, x],
+          [0.469, 0.06, 0.063, 0.006, x],
+          [0.59, 0.071, 0.076, 0, x],
+          [0.726, 0.082, 0.084, 0, x],
+          [0.808, 0.081, 0.072, 0, x],
+          [0.855, 0.052, 0.059, 0, x],
+        ].filter(([y]) => {
+          if (B.robe || look.outfit === "evening") return y <= 0.34;
+          // End the thigh inside the shorts, including when seated or cycling.
+          return !B.boy || look.outfit !== "forest" || y <= 0.59;
+        }),
+        16,
+      );
+    if (!B.robe && !(B.boy && pants)) {
       loft(
         knee,
         pants ? cloth : light,
@@ -513,10 +576,34 @@ export function limbs(g, B, look, p) {
         0,
         0.7,
       );
-      if (!pants) bow(g, ankle, x, 0.085, 0.108, 0.355, 1, accent, light);
+      if (B.boy && !pj) {
+        for (let j = 0; j < 3; j++) {
+          const z = 0.068 + j * 0.019,
+            y = 0.106 - j * 0.006;
+          strand(
+            ankle,
+            suit ? "#926555" : light,
+            [
+              [x - 0.035, y - 0.009, z],
+              [x, y, z + 0.005],
+              [x + 0.035, y - 0.009, z],
+            ],
+            0.004,
+            5,
+            6,
+          );
+        }
+      } else if (!pants)
+        bow(g, ankle, x, 0.085, 0.108, 0.355, 1, accent, light);
     }
     const cuff = B.robe ? main : pj || suit ? main : light,
-      armX = (p) => X - s * 0.041 * arc(1.05, 1.27, p[1]);
+      armX = (p) =>
+        X -
+        s * 0.041 * arc(1.05, 1.27, p[1]) +
+        (B.boy
+          ? s *
+            (0.027 * arc(0.865, 1.225, p[1]) - 0.012 * arc(1.245, 1.297, p[1]))
+          : 0);
     loft(
       (u, v, p) => [fore, arm, arc(1.005, 1.104, p[1])],
       casual ? skin : cuff,
@@ -533,9 +620,15 @@ export function limbs(g, B, look, p) {
         [1.3, 0.004, 0.012, 0],
       ],
       16,
-      (p) => [p[0] + armX(p), p[1], p[2]],
+      (p) => [
+        p[0] * (B.boy ? 1.06 : 1) + armX(p),
+        p[1] - (B.boy ? 0.012 * arc(1.26, 1.3, p[1]) : 0),
+        p[2],
+      ],
     );
-    if (!B.robe && !suit) {
+    if (B.boy && !B.robe) {
+      sleeves(g, arm, armX, look.outfit, p);
+    } else if (!B.robe && !suit) {
       loft(
         arm,
         casual ? main : cuff,
@@ -658,7 +751,7 @@ export function bodice(g, B, look, p) {
     [1.325, 0.068, 0.059],
     [1.326, 0, 0],
   ];
-  loft(chest, apron ? light : main, rows, 28);
+  if (!B.boy) loft(chest, apron ? light : main, rows, 28);
   loft(
     chest,
     skin,
@@ -669,8 +762,10 @@ export function bodice(g, B, look, p) {
       [1.442, 0.077, 0.075],
     ],
     20,
+    B.boy ? (p) => [p[0] * 1.105, p[1], p[2] * 1.04] : null,
   );
   if (B.robe) return;
+  if (B.boy) return jacket(g, B, look.outfit, p);
   if (apron) {
     for (const s of [-1, 1]) {
       for (const k of [-1, 1]) {
