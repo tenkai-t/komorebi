@@ -1,0 +1,422 @@
+#ui .settings {
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 14px;
+  overscroll-behavior: contain;
+}
+#ui .settings [hidden],
+#ui [hidden] {
+  display: none !important;
+}
+#ui button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#ui button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#ui .settings-head {
+  margin-bottom: 9px;
+}
+#ui .settings label {
+  padding: 6px 0;
+}
+#ui .settings select {
+  color: #51303e;
+  max-width: 68%;
+  font-size: 14px;
+}
+#ui .note-tab.active,
+#ui .primary,
+#ui .resume-btn,
+#ui .chosen,
+#ui #keepLook,
+#ui .sel {
+  color: #fff9f0;
+  background: #703b50;
+}
+#ui .round-btn,
+#ui .action-btn,
+#ui .close-btn,
+#ui .photo-btn {
+  color: #fff6e4;
+}
+#ui .topbar,
+#ui .quest-card {
+  z-index: 3;
+}
+#tryView,
+#tryDecision {
+  display: none;
+}
+.dressing #tryView,
+.dressing #tryDecision {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.dressing #tryDecision {
+  position: sticky;
+  top: -14px;
+  background: #fff7e9;
+  padding: 7px 0;
+  z-index: 1;
+}
+#ui #tryView button,
+#ui #tryDecision button,
+.buttons button,
+#ui .petal {
+  border: 1px solid #c79d85;
+  background: #fff9ef;
+  color: #6b3747;
+  padding: 9px 13px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 4px #57233510;
+}
+#ui #tryView .chosen,
+#ui .buttons .chosen {
+  background: #713749;
+  color: white;
+}
+#ui #tryView {
+  position: fixed;
+  left: 0;
+  right: 326px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 8;
+}
+#tryDecision button {
+  flex: 1;
+}
+.dressing #resumeBtn,
+.dressing .settings-note,
+.dressing .toast,
+.dressing .hint-pill,
+.dressing .touch-actions,
+.dressing .topbar,
+.dressing .quest-card,
+.dressing .touch-zone {
+  display: none !important;
+}
+.dressing #ui .settings {
+  top: 50%;
+  transform: translateY(-50%);
+  bottom: auto;
+  max-height: calc(100dvh - 26px);
+}
+#ui .settings {
+  transition: opacity 0.15s;
+}
+#ui .toast {
+  top: 25%;
+  font-size: 14px;
+  width: max-content;
+  max-width: min(76vw, 380px);
+  line-height: 1.55;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #ui .settings {
+    inset: auto 9px max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 78dvh;
+  }
+  .dressing #ui .settings {
+    inset: 52dvh 9px max(9px, env(safe-area-inset-bottom));
+    max-height: none;
+    transform: none;
+  }
+  #ui #tryView {
+    bottom: calc(48dvh + 9px);
+    right: 0;
+  }
+  #ui #tryView button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  #ui .toast {
+    top: 26%;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  #ui .settings {
+    width: 290px;
+    right: 10px;
+    left: auto;
+  }
+  #ui #tryView {
+    right: 300px;
+    gap: 3px;
+  }
+  #ui #tryView button {
+    font-size: 11px;
+    padding: 7px;
+  }
+}
+
+#talk {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(env(safe-area-inset-bottom), 18px);
+  width: min(520px, 93vw);
+  pointer-events: auto;
+  background: #fffbf0fa;
+  border: 1px solid #f3cb8e;
+  border-radius: 23px;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 28px #2d111d3d;
+  z-index: 12;
+}
+#talk header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #703b50;
+  font-size: 19px;
+}
+#talk p {
+  font-size: 15px;
+  margin: 6px 0 13px;
+  line-height: 1.7;
+}
+#hearts {
+  color: #cf5264;
+  letter-spacing: 3px;
+  font-size: 15px;
+}
+#ui #bye {
+  margin-left: auto;
+  border: 0;
+  font-size: 21px;
+  color: #78394a;
+  background: #f6e6d9;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+#ui .buttons button {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+#ui #answers button {
+  flex: auto;
+}
+#poses {
+  display: none;
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(95vw, 680px);
+  transform: translateX(-50%);
+  z-index: 8;
+}
+body.photo #ui #poses {
+  display: flex;
+}
+body.photo #ui .toast {
+  display: block;
+  z-index: 9;
+}
+.chatting #ui > :not(#talk),
+body.photo #ui #guide,
+body.dressing #guide {
+  display: none !important;
+}
+#ui .photo-btn {
+  background: #582738e0;
+  border: 1px solid #ebc58f;
+}
+#ui .touch-actions .action-btn {
+  font-size: 12px;
+}
+@media (max-height: 560px) {
+  #ui #talk {
+    bottom: 5px;
+    padding: 7px 13px;
+  }
+  #talk p {
+    margin: 3px 0;
+    line-height: 1.4;
+    font-size: 13px;
+  }
+  #ui #answers button {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+}
+
+body.photo #ui > #poses {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.photo #ui > .toast.show {
+  opacity: 1 !important;
+}
+body.photo #ui > :not(.photo-bar, #poses) button,
+body.photo #ui > .touch-zone {
+  pointer-events: none !important;
+}
+
+#ui #guide {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: #ffe3a7;
+  padding: 6px 4px 1px 0;
+  font-weight: 700;
+  line-height: 17px;
+  font-size: 12px;
+  text-align: left;
+  border: 0;
+}
+#guide b {
+  font-size: 18px;
+  display: inline-block;
+}
+#neighbors {
+  border-bottom: 1px solid #d7b695;
+  margin-bottom: 18px;
+  color: #583143;
+}
+#neighbors h3,
+#neighbors h4 {
+  margin: 5px 0 8px;
+}
+#neighbors h3 {
+  font-size: 16px;
+}
+#neighbors article {
+  margin: 10px 0 13px;
+  background: #f3e4d5;
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 13px;
+}
+#neighbors h4 {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: #a34258;
+}
+#neighbors p {
+  margin: 2px 0 6px;
+  text-wrap: pretty;
+  line-height: 1.55;
+}
+#neighbors strong {
+  color: #407163;
+  display: block;
+  margin-top: 10px;
+}
+#neighbors small,
+#neighbors .memories,
+#tryError {
+  font-size: 12px;
+}
+#neighbors .memories {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin: 8px 0 0;
+  color: #755747;
+}
+#neighbors .album-img {
+  border-radius: 6px;
+  height: 82px;
+  width: 70px;
+  cursor: pointer;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.neighbors {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+#ui .neighbors button {
+  background: transparent;
+  border: 0;
+  padding: 3px 0 4px;
+  font-size: 11px;
+  line-height: 17px;
+  border-radius: 22px 22px 9px 9px;
+}
+#ui .neighbors button.on {
+  background: #703b50;
+  color: #fff9f0;
+}
+.neighbors span {
+  display: block;
+  margin: 0 auto 3px;
+  aspect-ratio: 1/1;
+  width: 90%;
+  border-radius: 50%;
+  background: url(./faces.webp) no-repeat;
+  background-size: 700% 100%;
+}
+#ui .buttons button:focus-visible,
+#ui #guide:focus-visible,
+#ui .neighbors button:focus-visible {
+  outline: 3px solid #f6ae56;
+}
+#ui #quickTalk {
+  width: 22px;
+  height: 22px;
+  accent-color: #703b50;
+}
+#ui #tryError {
+  color: #b63543;
+}
+#ui #talk p {
+  max-height: 26vh;
+  overflow: auto;
+}
+@media (max-width: 400px) {
+  #ui #answers button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  #talk {
+    padding: 12px 13px;
+  }
+  #ui #poses button {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 355px) {
+  #ui #answers button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #ui .neighbors button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 540px) {
+  #ui .quest-copy {
+    display: none;
+  }
+  #ui .quest-card {
+    top: 54px;
+  }
+  #ui .toast {
+    font-size: 12px;
+    padding: 7px 11px;
+    top: 10px;
+  }
+}
