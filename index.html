@@ -10,32 +10,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preload" href="./fonts/MPLUSRounded1c-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/ShipporiMincho-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <script>
-      (function () {
-        function recover() {
-          if (document.getElementById('retryGame')) return;
-          const box = document.createElement('section');
-          box.id = 'retryGame';
-          box.setAttribute('role','alert');
-          box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#371f2bf5;color:#fff5df;display:grid;place-content:center;padding:24px;font:16px/1.8 sans-serif;text-align:center';
-          box.innerHTML = '<strong>街を表示できませんでした</strong><p>通信とブラウザの3D表示を確認して、<br>もう一度お試しください。<br>セーブは消えません。</p><button style="border:0;background:#f8dfb1;color:#49283a;border-radius:26px;padding:14px 22px;font:inherit">もう一度読み込む</button>';
-          box.querySelector('button').onclick = function () { location.reload() };
-          document.body.appendChild(box);
-        }
-        window.komorebiRetry = function () {
-          if (document.body) recover();
-          else document.addEventListener('DOMContentLoaded',recover,{once:true});
-        };
-        document.addEventListener('webglcontextlost',function (e) { e.preventDefault(); window.komorebiRetry() }, true);
-        window.addEventListener('error',function (e) {
-          if (e.target && e.target.tagName === 'SCRIPT') window.komorebiRetry();
-          if (!window.__ready && e instanceof ErrorEvent && e.filename) window.komorebiRetry();
-        },true);
-      })();
-    </script>
-    <script type="module" crossorigin src="./assets/index-Atelier01.js"></script>
+    <script type="module" crossorigin src="./assets/index-BRdgqgSp.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DkvRyvah.css">
-    <link rel="stylesheet" href="./src/atelier.css">
   </head>
   <body>
     <canvas id="game"></canvas>
